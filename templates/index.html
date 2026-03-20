@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RFID NEXUS | Digital Twin</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --blue: #38bdf8; --red: #fb7185; --green: #4ade80; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: white; padding: 30px; }
+        .twin-view { display: flex; gap: 20px; margin-bottom: 30px; }
+        .slot { 
+            width: 150px; padding: 20px; border: 2px solid; border-radius: 12px; text-align: center;
+            transition: all 0.5s; 
+        }
+        .status-low { border-color: var(--red); background: rgba(251, 113, 133, 0.1); box-shadow: 0 0 20px var(--red); }
+        .status-ok { border-color: var(--blue); background: rgba(56, 189, 248, 0.1); }
+        table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #334155; }
+    </style>
+</head>
+<body>
+    <h1>RFID NEXUS | <span style="font-weight:100">Digital Twin Dashboard</span></h1>
+
+    <div class="twin-view">
+        {% for p in products %}
+        <div class="slot {{ 'status-low' if p.stock_count <= p.threshold else 'status-ok' }}">
+            <div style="font-size: 0.7rem; opacity: 0.5;">{{ p.rfid_tag }}</div>
+            <div style="font-weight: bold; margin: 10px 0;">{{ p.item_name }}</div>
+            <div style="font-size: 2rem; font-weight: 800;">{{ p.stock_count }}</div>
+            <div style="font-size: 0.6rem;">{{ 'REORDER' if p.stock_count <= p.threshold else 'STABLE' }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+        <div style="background: var(--card); padding: 20px; border-radius: 15px;">
+            <h3>Inventory & AI Prediction</h3>
+            <table>
+                <tr><th>Item</th><th>Stock</th><th>AI Prediction</th></tr>
+                {% for p in products %}
+                <tr>
+                    <td>{{ p.item_name }}</td>
+                    <td>{{ p.stock_count }}</td>
+                    <td style="color: var(--blue); font-weight: bold;">{{ p.forecast }} days left</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <div style="background: var(--card); padding: 20px; border-radius: 15px;">
+            <h3>Scan Flow</h3>
+            <canvas id="myChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        new Chart(document.getElementById('myChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['In', 'Out'],
+                datasets: [{ data: [{{in_count}}, {{out_count}}], backgroundColor: ['#4ade80', '#fb7185'] }]
+            }
+        });
+        // Auto-refresh every 4 seconds to sync with simulator
+        setTimeout(() => { location.reload(); }, 4000);
+    </script>
+</body>
+</html>
