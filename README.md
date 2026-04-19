@@ -1,39 +1,41 @@
-# RFID NEXUS | Cyber-Physical Inventory Digital Twin
 
-**Project Overview**
-This project is a high-fidelity Digital Twin for warehouse management. It creates a seamless loop between physical item movement and a digital inventory dashboard. Using RFID technology (simulated) and a Flask-based backend, the system provides real-time visibility and AI-driven stock forecasting.
+🛡️ NEXUS: Intelligent RFID & Autonomous Logistics
+A First-Year B.Tech Project by Aryanandha
 
-## 🚀 Key Features
-* **Digital Twin Visualization:** A real-time grid view of the warehouse shelves that changes color based on stock health.
-* **Predictive AI Analytics:** Automatically calculates "Days to Depletion" based on item consumption velocity.
-* **Event Logging:** Full audit trail of every 'IN' and 'OUT' scan with timestamps.
-* **Hardware-Agnostic Design:** Can interface with physical Arduino/MFRC522 hardware or the included Software Simulator.
+NEXUS is an advanced Cyber-Physical Production System (CPPS) that transforms traditional inventory tracking into a self-optimizing "Smart Warehouse." By integrating IoT telemetry with Deep Reinforcement Learning, the system creates a functional Digital Twin that learns optimal logistics strategies.
 
-## 🛠️ Tech Stack
-* **Backend:** Python 3.x, Flask
-* **Database:** SQLite3
-* **Frontend:** HTML5, CSS3 (Modern UI), Chart.js
-* **Communication:** RESTful API & Serial Communication
+🌟 Project Highlights
+IoT Backbone: Real-time data acquisition using RFID hardware via a RESTful API.
 
-## 📦 Installation & Setup
+AI Core: Powered by a Deep Q-Network (DQN) agent that analyzes stock velocity and automates restocking decisions.
 
-1. **Clone the Project:**
-   ```bash
-   git clone [https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git](https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git)
-   cd YOUR_REPO_NAME
-   🎮 Running the Simulation
+Web Dashboard: A professional, responsive UI for real-time monitoring of global inventory and system logs.
 
+Data Integrity: Custom sanitization layers to handle binary-to-numeric casting from high-frequency IoT streams.
 
-To see the Digital Twin in action without physical hardware:
+🏗️ System Layers
+Physical (IoT): RFID hardware scans and tag data ingestion.
 
-Start the Server:
-Run python app.py in your first terminal.
+Data (Digital Twin): SQLite database acting as the environment's memory.
 
-Start the Simulator:
-Run python simulator.py in your second terminal.
+Intelligence (AI): Stable Baselines3 (DQN) model trained over 10,000 timesteps.
 
-View Dashboard:
-Open http://127.0.0.1:5000 in your browser.
+Application (Web): Flask-based command center for human oversight.
 
-Simulate a Scan:
-Type TAG001 in the simulator terminal to see the Digital Twin update instantly.
+🚀 Getting Started
+Installation
+Bash
+pip install flask gymnasium stable-baselines3 shimmy numpy
+Running the System
+Initialize DB: python reset_db.py
+
+Start Server: python app.py
+
+View Dashboard: Navigate to http://localhost:5000
+
+📊 Technical Presentation Points
+Reward Function: The AI is penalized for stock-outs and rewarded for maintaining efficient carrying levels.
+
+Asynchronous Processing: The IoT hardware and the AI model interact seamlessly through the shared SQL state.
+
+DevOps: Version control managed via Git/GitHub with a focus on reproducibility.
