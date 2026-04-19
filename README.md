@@ -1,41 +1,40 @@
+# 🛡️ NEXUS: Autonomous RFID Logistics Ecosystem
+> **A Cyber-Physical System (CPS) leveraging Reinforcement Learning for Warehouse Optimization.**
 
-🛡️ NEXUS: Intelligent RFID & Autonomous Logistics
-A First-Year B.Tech Project by Aryanandha
+![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
+![Flask](https://img.shields.io/badge/flask-%23000.svg?style=for-the-badge&logo=flask&logoColor=white)
+![AI](https://img.shields.io/badge/Reinforcement%20Learning-DQN-green?style=for-the-badge)
+![IoT](https://img.shields.io/badge/IoT-RFID%20Integration-blue?style=for-the-badge)
 
-NEXUS is an advanced Cyber-Physical Production System (CPPS) that transforms traditional inventory tracking into a self-optimizing "Smart Warehouse." By integrating IoT telemetry with Deep Reinforcement Learning, the system creates a functional Digital Twin that learns optimal logistics strategies.
+---
 
-🌟 Project Highlights
-IoT Backbone: Real-time data acquisition using RFID hardware via a RESTful API.
+## 📺 System Overview
+NEXUS is not just a tracking tool; it is a **Digital Twin** that learns. By integrating physical IoT sensors with a Deep Q-Network (DQN), the system autonomously predicts restocking needs and minimizes supply chain friction.
 
-AI Core: Powered by a Deep Q-Network (DQN) agent that analyzes stock velocity and automates restocking decisions.
 
-Web Dashboard: A professional, responsive UI for real-time monitoring of global inventory and system logs.
 
-Data Integrity: Custom sanitization layers to handle binary-to-numeric casting from high-frequency IoT streams.
+### 🌌 The Architecture
+The system operates on a four-layer architecture to ensure seamless communication between the hardware and the AI brain:
 
-🏗️ System Layers
-Physical (IoT): RFID hardware scans and tag data ingestion.
+* **⚡ Physical Layer:** RFID scanning hardware (IoT device).
+* **🌐 Network Layer:** Flask REST API for real-time telemetry ingestion.
+* **🧠 Intelligence Layer:** Stable Baselines3 (DQN Agent) interacting with a Gymnasium environment.
+* **📊 Visualization Layer:** A dynamic web dashboard with live data streaming and audit logs.
 
-Data (Digital Twin): SQLite database acting as the environment's memory.
 
-Intelligence (AI): Stable Baselines3 (DQN) model trained over 10,000 timesteps.
 
-Application (Web): Flask-based command center for human oversight.
+---
 
-🚀 Getting Started
-Installation
-Bash
+## 🚀 Technical Features
+- **Real-time Synchronization:** Sub-second updates from IoT hardware to the web UI.
+- **DQN Optimization:** A trained neural network that manages stock levels based on a custom reward function.
+- **Data Sanitization:** Robust handling of byte-to-numeric casting for high-frequency data streams.
+- **Auditability:** Complete logging system for every manual and autonomous action.
+
+---
+
+## 🛠️ Installation & Usage
+
+### 1. Setup Environment
+```bash
 pip install flask gymnasium stable-baselines3 shimmy numpy
-Running the System
-Initialize DB: python reset_db.py
-
-Start Server: python app.py
-
-View Dashboard: Navigate to http://localhost:5000
-
-📊 Technical Presentation Points
-Reward Function: The AI is penalized for stock-outs and rewarded for maintaining efficient carrying levels.
-
-Asynchronous Processing: The IoT hardware and the AI model interact seamlessly through the shared SQL state.
-
-DevOps: Version control managed via Git/GitHub with a focus on reproducibility.
