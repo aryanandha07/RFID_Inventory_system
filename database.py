@@ -1,22 +1,9 @@
-import sqlite3
+"""Initialize or reset the NEXUS SQLite database."""
 
-def init_db():
-    connection = sqlite3.connect('inventory.db')
-    
-    with open('schema.sql') as f:
-        connection.executescript(f.read())
-
-    cur = connection.cursor()
-
-    
-    cur.execute("INSERT INTO products (rfid_tag, item_name, stock_count) VALUES (?, ?, ?)",
-                ('TAG001', 'Arduino Uno', 10))
-    cur.execute("INSERT INTO products (rfid_tag, item_name, stock_count) VALUES (?, ?, ?)",
-                ('TAG002', 'RFID Reader', 5))
-
-    connection.commit()
-    connection.close()
-    print("Database initialized successfully!")
+from nexus.config import Config
+from nexus.db import init_db
 
 if __name__ == "__main__":
-    init_db()
+    cfg = Config()
+    init_db(cfg.DATABASE_PATH, seed=True)
+    print(f"Database initialized and seeded at {cfg.DATABASE_PATH}")

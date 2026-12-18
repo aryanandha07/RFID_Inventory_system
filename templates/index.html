@@ -3,181 +3,306 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXUS | RFID Management System</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #6366f1; --primary-hover: #4f46e5;
-            --bg: #0b0f1a; --card: #161c2d; --border: #2d3348;
-            --text: #f1f5f9; --text-muted: #94a3b8;
-            --success: #10b981; --danger: #ef4444;
-        }
-
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); margin: 0; display: flex; min-height: 100vh; }
-        
-        /* Sidebar Navigation Mockup */
-        .sidebar { width: 240px; background: var(--card); border-right: 1px solid var(--border); padding: 30px 20px; display: flex; flex-direction: column; gap: 10px; }
-        .nav-item { padding: 12px; border-radius: 8px; color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.3s; }
-        .nav-item.active { background: rgba(99, 102, 241, 0.1); color: var(--primary); }
-
-        /* Main Content */
-        .main { flex: 1; padding: 40px; overflow-y: auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 24px; }
-        .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; position: relative; }
-        .span-2 { grid-column: span 2; }
-
-        /* Form Styling */
-        input { background: #0b0f1a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; color: white; width: 100%; box-sizing: border-box; margin-bottom: 12px; }
-        .btn-primary { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; transition: 0.2s; }
-        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
-
-        /* Table Styling */
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th { text-align: left; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; padding: 12px; border-bottom: 1px solid var(--border); }
-        td { padding: 16px 12px; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
-        
-        /* Interaction Buttons */
-        .action-btn { padding: 6px 12px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 0.75rem; border: 1px solid transparent; }
-        .in { color: var(--success); background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); margin-right: 5px; }
-        .out { color: var(--danger); background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); }
-        .action-btn:hover { filter: brightness(1.2); }
-
-        /* Notifications */
-        .alert { padding: 15px; border-radius: 12px; margin-bottom: 25px; font-weight: 600; border: 1px solid; animation: slideIn 0.3s ease-out; }
-        @keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-        .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; }
-        .low { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
-        .ok { background: rgba(16, 185, 129, 0.15); color: var(--success); }
-    </style>
+    <title>NEXUS | Autonomous RFID Logistics &amp; RL Command Center</title>
+    <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
 </head>
 <body>
-    <div class="sidebar">
-        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 40px;">NEXUS 🛰️</div>
-        <a href="#" class="nav-item active">Inventory Terminal</a>
-        <a href="#" class="nav-item">Analytics Hub</a>
-        <a href="#" class="nav-item">Settings</a>
-    </div>
+    <aside class="sidebar">
+        <div>
+            <div class="brand">
+                <div class="brand-mark">NX</div>
+                <div>
+                    <div class="brand-title">NEXUS 2.0</div>
+                    <div class="brand-sub">RFID + DQN Digital Twin</div>
+                </div>
+            </div>
+            <nav class="nav-list">
+                <button class="nav-btn active" data-tab="overview">
+                    <span>Operations Terminal</span>
+                    <span class="nav-pill" id="nav-alert-count">0</span>
+                </button>
+                <button class="nav-btn" data-tab="ai">
+                    <span>AI Copilot &amp; RL</span>
+                    <span class="nav-pill" id="nav-ai-count">0</span>
+                </button>
+                <button class="nav-btn" data-tab="logs">
+                    <span>Telemetry &amp; Audit</span>
+                </button>
+                <button class="nav-btn" data-tab="docs">
+                    <span>Hardware &amp; API</span>
+                </button>
+            </nav>
+        </div>
 
-    <div class="main">
-        <div class="header">
+        <div class="sidebar-footer">
+            <div>Policy: <strong>Stable-Baselines3 DQN</strong></div>
+            <div>Persistence: <strong>SQLite WAL</strong></div>
+            <div>Refresh: <strong>Live JSON Polling (6s)</strong></div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
             <div>
-                <h1 style="margin:0;">Dashboard</h1>
-                <p style="color: var(--text-muted); margin-top: 5px;">Real-time asset tracking and telemetry.</p>
+                <h1>Warehouse Digital Twin</h1>
+                <p>Real-time UHF/HF RFID telemetry paired with Deep Q-Network autonomous replenishment.</p>
             </div>
-            <div id="status-dot" style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--success);">
-                <div style="width: 8px; height: 8px; background: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success);"></div> SYSTEM LIVE
+            <div class="topbar-actions">
+                <div class="status-chip"><span class="pulse-dot"></span> TELEMETRY LIVE</div>
+                <button class="btn" id="btn-simulate">Simulate RFID Burst</button>
+                <button class="btn btn-ai" id="btn-autopilot-top">Run AI Autopilot</button>
+                <a class="btn" href="/api/export.csv">Export CSV</a>
             </div>
-        </div>
+        </header>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-          {% if messages %}
-            {% for category, message in messages %}
-              <div class="alert" style="background: {{ 'rgba(16, 185, 129, 0.1)' if category == 'success' else 'rgba(239, 68, 68, 0.1)' }}; color: {{ 'var(--success)' if category == 'success' else 'var(--danger)' }}; border-color: currentColor;">
-                {{ message }}
-              </div>
-            {% endfor %}
-          {% endif %}
-        {% endwith %}
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Tracked SKUs</div>
+                <div class="kpi-value" id="kpi-skus">{{ metrics.total_skus }}</div>
+                <div class="kpi-sub">Active RFID tags provisioned</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">On-Hand Units</div>
+                <div class="kpi-value" id="kpi-units">{{ metrics.total_units }}</div>
+                <div class="kpi-sub">Aggregate physical stock</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Inventory Valuation</div>
+                <div class="kpi-value" id="kpi-value">${{ "%.2f"|format(metrics.inventory_value_usd) }}</div>
+                <div class="kpi-sub">Capital tied in warehouse</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">SLA Health</div>
+                <div class="kpi-value" id="kpi-health">{{ metrics.service_health_pct }}%</div>
+                <div class="kpi-sub" id="kpi-critical-sub">{{ metrics.critical_skus }} critical · {{ metrics.low_skus }} low</div>
+            </div>
+        </section>
 
-        <div class="grid">
+        <!-- TAB 1: OPERATIONS TERMINAL -->
+        <section id="tab-overview" class="view-panel active">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Global Inventory Matrix</h2>
+                        <div class="toolbar">
+                            <input type="text" id="search-input" placeholder="Search tag, item, category..." style="width:210px;">
+                            <select id="status-filter">
+                                <option value="all">All Statuses</option>
+                                <option value="critical">Critical</option>
+                                <option value="low">Low</option>
+                                <option value="optimal">Optimal</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>RFID Tag</th>
+                                    <th>Asset / Category</th>
+                                    <th>Stock / Threshold</th>
+                                    <th>Demand EMA</th>
+                                    <th>Health</th>
+                                    <th style="text-align:right;">Operations</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Provision New RFID Asset</h2>
+                    </div>
+                    <form id="product-form" class="form-stack">
+                        <input type="text" name="rfid_tag" placeholder="RFID Tag ID (e.g. TAG007)" required>
+                        <input type="text" name="item_name" placeholder="Asset Nomenclature" required>
+                        <input type="text" name="category" placeholder="Category (e.g. Sensors)" value="IoT Modules">
+                        <div class="form-row">
+                            <input type="number" name="stock_count" placeholder="Initial Qty" min="0" value="12" required>
+                            <input type="number" name="threshold" placeholder="Reorder Thr" min="0" value="8" required>
+                        </div>
+                        <input type="number" step="0.01" min="0" name="unit_cost" placeholder="Unit Cost (USD)" value="24.50" required>
+                        <button type="submit" class="btn btn-primary" style="justify-content:center;">Provision Asset</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Stock Level vs. Reorder Threshold</h2>
+                    </div>
+                    <div style="height:240px;"><canvas id="stockChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Telemetry Event Mix</h2>
+                    </div>
+                    <div style="height:240px;"><canvas id="flowChart"></canvas></div>
+                </div>
+            </div>
+
             <div class="card">
-                <h2 style="color:white">Asset Registration</h2>
-                <form action="/add_product" method="POST">
-                    <input type="text" name="rfid_tag" placeholder="HEX Tag ID" required>
-                    <input type="text" name="item_name" placeholder="Item Nomenclature" required>
-                    <input type="number" name="stock_count" placeholder="Initial Quantity" required>
-                    <button type="submit" class="btn-primary">Provision Asset</button>
-                </form>
+                <div class="card-header">
+                    <h2 class="card-title">Recent Gate Events</h2>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Timestamp</th><th>RFID Tag</th><th>Event</th><th>Stock After</th><th>Gate &amp; RSSI</th><th>Source</th></tr>
+                        </thead>
+                        <tbody id="overview-logs-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: AI COPILOT & BENCHMARKS -->
+        <section id="tab-ai" class="view-panel">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">DQN Replenishment Decisions</h2>
+                            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;" id="ai-summary-text">Loading AI policy...</div>
+                        </div>
+                        <div class="toolbar">
+                            <span class="badge badge-ai" id="ai-mode-badge">CHECKING</span>
+                            <button class="btn btn-ai" id="btn-autopilot">Execute All AI Orders</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Tag</th><th>Item</th><th>Stock / Thr</th><th>Action</th><th>Conf.</th><th>Policy Rationale</th></tr>
+                            </thead>
+                            <tbody id="ai-rec-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title" id="qchart-title">Q-Value Distribution</h2>
+                    </div>
+                    <div style="height:280px;"><canvas id="qChart"></canvas></div>
+                    <p style="font-size:0.78rem;color:var(--text-muted);margin-top:14px;">
+                        Click any row in the AI decision table to inspect the neural network's predicted Q(s, a) values across all 4 replenishment actions.
+                    </p>
+                </div>
             </div>
 
-            <div class="card span-2">
-                <h2 style="color:white">Global Inventory</h2>
-                <table>
-                    <thead>
-                        <tr><th>RFID Hex</th><th>Resource</th><th>Quantity</th><th>Status</th><th style="text-align:right;">Operations</th></tr>
-                    </thead>
-                    <tbody>
-                        {% for product in products %}
-                        <tr>
-                            <td style="font-family: monospace; color: var(--primary);">{{ product['rfid_tag'] }}</td>
-                            <td>{{ product['item_name'] }}</td>
-                            <td style="font-weight: 700;">{{ product['stock_count'] }}</td>
-                            <td>
-                                {% if product['stock_count'] <= 5 %}
-                                    <span class="badge low">CRITICAL</span>
-                                {% else %}
-                                    <span class="badge ok">OPTIMAL</span>
-                                {% endif %}
-                            </td>
-                            <td style="text-align:right;">
-                                <a href="/scan/{{ product['rfid_tag'] }}/IN" class="action-btn in">RESTOCK</a>
-                                <a href="/scan/{{ product['rfid_tag'] }}/OUT" class="action-btn out">DISPATCH</a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="grid">
+            {% if benchmarks %}
             <div class="card">
-                <h2 style="color:white">Flow Telemetry</h2>
-                {% if in_count == 0 and out_count == 0 %}
-                    <div style="height: 200px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.8rem; text-align: center;">Waiting for telemetry data...</div>
-                {% else %}
-                    <canvas id="flowChart" style="max-height: 200px;"></canvas>
-                {% endif %}
+                <div class="card-header">
+                    <h2 class="card-title">50-Episode Policy Evaluation Benchmarks ({{ benchmarks.total_timesteps }} Training Steps)</h2>
+                </div>
+                <div class="grid-equal">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Policy</th><th>Mean Reward</th><th>Fill Rate</th><th>Stockout Rate</th><th>Avg Stock</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>NEXUS DQN Agent</strong></td>
+                                    <td style="color:var(--success);font-weight:800;">{{ benchmarks.policies.dqn.mean_reward }}</td>
+                                    <td>{{ benchmarks.policies.dqn.fill_rate_pct }}%</td>
+                                    <td>{{ benchmarks.policies.dqn.stockout_rate_pct }}%</td>
+                                    <td>{{ benchmarks.policies.dqn.avg_ending_stock }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Classical (s, Q) Heuristic</td>
+                                    <td>{{ benchmarks.policies.heuristic_sq.mean_reward }}</td>
+                                    <td>{{ benchmarks.policies.heuristic_sq.fill_rate_pct }}%</td>
+                                    <td>{{ benchmarks.policies.heuristic_sq.stockout_rate_pct }}%</td>
+                                    <td>{{ benchmarks.policies.heuristic_sq.avg_ending_stock }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Random Baseline</td>
+                                    <td style="color:var(--danger);">{{ benchmarks.policies.random.mean_reward }}</td>
+                                    <td>{{ benchmarks.policies.random.fill_rate_pct }}%</td>
+                                    <td>{{ benchmarks.policies.random.stockout_rate_pct }}%</td>
+                                    <td>{{ benchmarks.policies.random.avg_ending_stock }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div>
+                        <img class="benchmark-img" src="/docs/images/rl_benchmark.png" alt="DQN Training and Evaluation Benchmark" onerror="this.style.display='none'">
+                    </div>
+                </div>
             </div>
+            {% endif %}
+        </section>
 
-            <div class="card span-2">
-                <h2 style="color:white">System Events Log <a href="/clear_logs" style="float:right; font-size:0.6rem; color:var(--danger); text-decoration:none;">WIPE DATA</a></h2>
-                <table>
-                    <thead><tr><th>Temporal Stamp</th><th>Asset ID</th><th>Mode</th></tr></thead>
-                    <tbody>
-                        {% for log in logs %}
-                        <tr>
-                            <td style="color: var(--text-muted);">{{ log['timestamp'] }}</td>
-                            <td>{{ log['rfid_tag'] }}</td>
-                            <td><strong style="color: {{ 'var(--success)' if log['action'] == 'IN' else 'var(--danger)' }}">{{ log['action'] }}</strong></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+        <!-- TAB 3: TELEMETRY & AUDIT -->
+        <section id="tab-logs" class="view-panel">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Complete Telemetry &amp; Audit Trail</h2>
+                    <div class="toolbar">
+                        <a class="btn" href="/api/export.csv">Download CSV</a>
+                        <button class="btn btn-danger-outline" id="btn-clear-logs">Clear Logs</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Timestamp</th><th>RFID Tag</th><th>Event</th><th>Stock After</th><th>Gate &amp; RSSI</th><th>Source &amp; Notes</th></tr>
+                        </thead>
+                        <tbody id="full-logs-tbody"></tbody>
+                    </table>
+                </div>
             </div>
-        </div>
-    </div>
+        </section>
+
+        <!-- TAB 4: HARDWARE & API -->
+        <section id="tab-docs" class="view-panel">
+            <div class="grid-equal">
+                <div class="card">
+                    <h2 class="card-title" style="margin-bottom:12px;">REST Ingestion Contract (POST /api/scan)</h2>
+                    <pre class="code-block">curl -X POST http://127.0.0.1:5000/api/scan \
+  -H "Content-Type: application/json" \
+  -d '{
+    "rfid_tag": "TAG001",
+    "action": "OUT",
+    "quantity": 1,
+    "source": "HARDWARE_RFID",
+    "gate_id": "GATE-02",
+    "rssi": -47
+  }'</pre>
+                </div>
+                <div class="card">
+                    <h2 class="card-title" style="margin-bottom:12px;">Hardware / Serial Bridge Simulator</h2>
+                    <pre class="code-block"># Simulated warehouse Poisson traffic
+python simulator.py --mode burst --events 10
+
+# Interactive RFID reader console
+python simulator.py --mode interactive
+
+# Physical Arduino + MFRC522 serial bridge
+python simulator.py --mode serial --port COM3 --baud 9600</pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast"></div>
 
     <script>
-        // Professional Chart Config
-        {% if in_count > 0 or out_count > 0 %}
-        const ctx = document.getElementById('flowChart').getContext('2d');
-        new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Inbound', 'Outbound'],
-                datasets: [{
-                    data: [{{ in_count }}, {{ out_count }}],
-                    backgroundColor: ['#10b981', '#ef4444'],
-                    hoverOffset: 15,
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11, family: 'Plus Jakarta Sans' } } } },
-                cutout: '70%'
-            }
-        });
-        {% endif %}
-
-        // Intelligent Live Update
-        setInterval(() => {
-            const isTyping = document.activeElement.tagName === 'INPUT';
-            if (!isTyping) { location.reload(); }
-        }, 15000); // 15 seconds for a professional feel
+        window.__INITIAL_STATE__ = {
+            products: {{ products | tojson }},
+            metrics: {{ metrics | tojson }},
+            logs: {{ logs | tojson }},
+            portfolio: {{ portfolio | tojson }},
+            benchmarks: {{ benchmarks | tojson }}
+        };
     </script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 </body>
 </html>

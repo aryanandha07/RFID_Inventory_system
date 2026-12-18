@@ -1,18 +1,11 @@
-from stable_baselines3 import DQN
-from nexus_env import NexusInventoryEnv
+"""CLI entrypoint to train the NEXUS DQN model and export benchmark results."""
 
-print("--- [SYSTEM START] ---")
-print("Initializing Environment...")
-env = NexusInventoryEnv()
+import json
 
-print("Constructing Neural Network (DQN)...")
-# verbose=1 is the 'Secret Sauce' to see the logs!
-model = DQN("MlpPolicy", env, verbose=1, learning_rate=1e-3)
+from nexus.rl.train import train_and_benchmark
 
-print("Beginning AI Training Cycles (10,000 steps)...")
-# Increased steps so you can actually see it working
-model.learn(total_timesteps=10000)
-
-print("Saving Trained Brain...")
-model.save("nexus_ai_model")
-print("--- [TRAINING COMPLETE] ---")
+if __name__ == "__main__":
+    print("--- [NEXUS RL TRAINING START] ---", flush=True)
+    results = train_and_benchmark(total_timesteps=25000)
+    print(json.dumps(results, indent=2))
+    print("--- [TRAINING & BENCHMARK COMPLETE] ---")
